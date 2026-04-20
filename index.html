@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur IA - Situations d'Application (Mathématiques Secondaire)</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #059669;
+            --secondary-hover: #047857;
+            --danger: #DC2626; 
+            --bg-color: #F3F4F6;
+            --panel-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border-color: #D1D5DB;
+            --blue-concept: #2563EB;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1300px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            font-size: 1.3em;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--bg-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid.triple {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        @media (max-width: 800px) {
+            .form-grid, .form-grid.triple { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width { grid-column: 1 / -1; }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        input[type="text"], select, textarea {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            background-color: #F9FAFB;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Styles pour les concepts */
+        .legend-box {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        #concepts-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 15px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            background: #F8FAFC;
+            padding: 15px;
+        }
+
+        .concept-category {
+            margin-bottom: 25px;
+        }
+        
+        .concept-category h4 { 
+            margin: 0 0 15px 0; 
+            color: #1E293B; 
+            font-size: 1.1em;
+            border-bottom: 1px solid #CBD5E1;
+            padding-bottom: 5px;
+        }
+        
+        .concept-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 12px;
+        }
+        
+        .concept-item {
+            display: flex;
+            align-items: flex-start;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #E2E8F0;
+            font-size: 0.95em;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .concept-item:hover {
+            border-color: #CBD5E1;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .concept-item input { 
+            margin-top: 4px; 
+            margin-right: 12px; 
+            transform: scale(1.1);
+        }
+        
+        .concept-blue { color: var(--blue-concept); border-left: 4px solid var(--blue-concept); font-weight: bold; }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        /* Boutons */
+        .actions-panel {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-generate { background-color: var(--primary); }
+        .btn-generate:hover { background-color: var(--primary-hover); }
+        .btn-copy { background-color: var(--secondary); }
+        .btn-copy:hover { background-color: var(--secondary-hover); }
+        .btn-reset { background-color: transparent; color: var(--danger); border: 2px solid var(--danger); }
+        .btn-reset:hover { background-color: var(--danger); color: white; }
+
+        /* Résultat */
+        .output-panel {
+            background-color: #111827;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .output-panel label { color: #E5E7EB; }
+        textarea#resultat-prompt {
+            width: 100%;
+            height: 400px;
+            background-color: #1F2937;
+            color: #10B981;
+            border: 1px solid #374151;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95em;
+            line-height: 1.5;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Générateur de Situations d'Application (Secondaire)</h1>
+        <p>Paramétrez vos choix pour générer la requête IA parfaite adaptée au PFEQ.</p>
+    </div>
+
+    <!-- OBJECTIF ET TYPE -->
+    <div class="panel">
+        <h2 class="panel-title">🎯 1. Objectif de la création</h2>
+        <div class="form-grid triple">
+            <div class="form-group">
+                <label>Que souhaitez-vous faire ?</label>
+                <select id="objectif" onchange="toggleDiff()">
+                    <option value="" disabled selected>-- Choisir un objectif --</option>
+                    <option value="Créer une nouvelle situation d’application complète">Créer une nouvelle situation (sans modèle)</option>
+                    <option value="Adapter ou différencier une situation d’application existante">Adapter/différencier un problème existant</option>
+                    <option value="Créer une situation d’application clé en main à partir d’un exemple">Créer à partir d'un exemple existant</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Type de tâche (Réponse attendue)</label>
+                <select id="type-tache">
+                    <option value="" disabled selected>-- Choisir un type --</option>
+                    <option value="Action">Action (Résoudre, trouver un résultat)</option>
+                    <option value="Validation">Validation (Vrai/Faux, Oui/Non avec justification)</option>
+                </select>
+            </div>
+            <div class="form-group hidden" id="diff-group">
+                <label>Options de différenciation</label>
+                <select id="differenciation">
+                    <option value="">-- Sélectionner une adaptation --</option>
+                    <option value="Raccourcir le texte">Raccourcir le texte</option>
+                    <option value="Allonger le texte (mise en situation)">Allonger le texte</option>
+                    <option value="Simplifier le vocabulaire">Simplifier le vocabulaire</option>
+                    <option value="Présenter les informations sous la forme d'une liste à puces">Format liste à puces</option>
+                    <option value="Diminuer le nombre d'actions dans la tâche">Diminuer les actions</option>
+                    <option value="Diminuer le nombre de données et de contraintes">Diminuer données/contraintes</option>
+                    <option value="Diminuer le nombre d’étapes dans le problème">Diminuer les étapes</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÉDAGOGIE & CONCEPTS -->
+    <div class="panel">
+        <h2 class="panel-title">📚 2. Paramètres Pédagogiques (PFEQ)</h2>
+        <div class="form-grid triple" style="margin-bottom:20px;">
+            <div class="form-group">
+                <label>Niveau</label>
+                <select id="niveau" onchange="updateSequence()">
+                    <option value="" disabled selected>-- Choisir le niveau --</option>
+                    <option value="1-2">1re et 2e secondaire</option>
+                    <option value="3">3e secondaire</option>
+                    <option value="4">4e secondaire</option>
+                    <option value="5">5e secondaire</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Séquence (4e et 5e uniquement)</label>
+                <select id="sequence" onchange="renderConcepts()" disabled>
+                    <option value="">-- Choisir une séquence --</option>
+                    <option value="CST">Séquence CST (Culture, société et technique)</option>
+                    <option value="SN">Séquence SN (Sciences naturelles)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group full-width">
+            <label>Concepts mathématiques à intégrer</label>
+            <div class="legend-box" id="legend-box">
+                <em>Veuillez sélectionner un niveau (et une séquence si requise) pour afficher les concepts.</em>
+            </div>
+            
+            <div id="concepts-container">
+                <!-- Les concepts seront injectés ici par JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTEXTE -->
+    <div class="panel">
+        <h2 class="panel-title">🌍 3. Contexte et Actions</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Lieu de l'action</label>
+                <select id="lieu" onchange="toggleAutre('lieu')">
+                    <option value="" disabled selected>-- Choisir un lieu --</option>
+                    <option value="À l’école">À l’école</option>
+                    <option value="Dans la classe">Dans la classe</option>
+                    <option value="À l’extérieur">À l’extérieur</option>
+                    <option value="Magasinage/boutique">Magasinage/boutique</option>
+                    <option value="Bibliothèque">Bibliothèque</option>
+                    <option value="Laboratoire">Laboratoire</option>
+                    <option value="Entreprise / Usine">Entreprise / Usine</option>
+                    <option value="Complexe sportif">Complexe sportif</option>
+                    <option value="Ville / Urbanisme">Ville / Urbanisme</option>
+                    <option value="En ligne / Numérique">En ligne / Numérique</option>
+                    <option value="Autre">Autre (préciser)</option>
+                </select>
+                <input type="text" id="lieu-autre" class="hidden" placeholder="Précisez le lieu..." style="margin-top:10px;">
+            </div>
+
+            <div class="form-group">
+                <label>Thème</label>
+                <select id="theme" onchange="toggleAutre('theme')">
+                    <option value="" disabled selected>-- Choisir un thème --</option>
+                    <option value="Gestion financière d'un projet">Gestion financière d'un projet</option>
+                    <option value="Aménagement paysager / Architecture">Aménagement paysager / Architecture</option>
+                    <option value="Organisation d'un événement">Organisation d'un événement</option>
+                    <option value="Statistiques sportives">Statistiques sportives</option>
+                    <option value="Expérience scientifique">Expérience scientifique</option>
+                    <option value="Voyage / Itinéraire">Voyage / Itinéraire</option>
+                    <option value="Jeux vidéo / Programmation">Jeux vidéo / Programmation</option>
+                    <option value="Écologie et environnement">Écologie et environnement</option>
+                    <option value="Production industrielle">Production industrielle</option>
+                    <option value="Autre">Autre (préciser)</option>
+                </select>
+                <input type="text" id="theme-autre" class="hidden" placeholder="Précisez le thème..." style="margin-top:10px;">
+            </div>
+
+            <div class="form-group">
+                <label>Nombre d'actions importantes</label>
+                <select id="nb-actions">
+                    <option value="" disabled selected>-- Choisir le nombre d'actions --</option>
+                    <option value="2">2 actions importantes</option>
+                    <option value="3">3 actions importantes</option>
+                    <option value="4">4 actions importantes</option>
+                    <option value="5">5 actions importantes</option>
+                    <option value="Plus de 5">Multiples étapes complexes</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUPPORTS VISUELS -->
+    <div class="panel">
+        <h2 class="panel-title">📊 4. Supports Visuels Exigés (Générés en SVG)</h2>
+        <div class="checkbox-grid">
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Diagramme à bandes"> Diagramme à bandes</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Diagramme à ligne brisée"> Diagramme à ligne brisée</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Diagramme circulaire"> Diagramme circulaire</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Plan cartésien"> Plan cartésien</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Nuage de points"> Nuage de points</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Figure géométrique plane"> Figure géométrique plane</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Solide 3D"> Solide 3D</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Polygone de contraintes"> Polygone de contraintes</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Graphe / Arbre"> Graphe / Arbre</label>
+            <label class="concept-item-visual"><input type="checkbox" name="visuel" value="Tableau de valeurs"> Tableau de valeurs</label>
+        </div>
+    </div>
+
+    <!-- BOUTONS -->
+    <div class="actions-panel">
+        <button class="btn-generate" onclick="genererPrompt()">Générer la requête IA</button>
+        <button class="btn-copy" onclick="copierPrompt()">Copier la requête</button>
+        <button class="btn-reset" onclick="effacerChoix()">Effacer les choix</button>
+    </div>
+
+    <!-- RÉSULTAT -->
+    <div class="output-panel" id="zone-resultat">
+        <label>🤖 Requête IA optimisée :</label>
+        <textarea id="resultat-prompt" readonly placeholder="La requête apparaîtra ici..."></textarea>
+    </div>
+</div>
+
+<script>
+    // BASE DE DONNÉES DES CONCEPTS DU SECONDAIRE
+    const bdConcepts = {
+        "1-2": {
+            "Nombres entiers": [
+                "Lire et écrire",
+                "Identifier la valeur et la position d’un nombre naturel ainsi qu’arrondir",
+                "Représenter de différentes façons",
+                "Comparer et ordonner",
+                "Situer et placer sur une droite numérique",
+                "Identifier les caractéristiques d’un nombre naturel (pair ou impair, premier ou composé, carré) et entier (nombre opposé)",
+                "Développer avec la notation exponentielle",
+                "Utiliser les critères de divisibilité (2,3,4,5,6,9,10)",
+                "Rechercher des expressions équivalentes à l’aide du sens de l’égalité",
+                "Utiliser les propriétés des opérations (commutativité, associativité, élément neutre, élément absorbant, distributivité)",
+                "Traduire une situation à l’aide d’une ou plusieurs opérations (choix opération)",
+                "Effectuer les quatre opérations de base (addition, soustraction multiplication et division) : nombres entre -20 et 20",
+                "Rechercher un terme manquant : nombres entre -20 et 20",
+                "Calculer un exposant positif, une puissance entière et une base entière : nombres entre -20 et 20",
+                "Résoudre une chaîne d’opérations en respectant les priorités des opérations (max 2 niveaux de parenthèses) : nombres entre -20 et 20",
+                "Utiliser la calculatrice"
+            ],
+            "Nombres rationnels": [
+                "Fractions propres, impropres, fractionnaires (positives et négatives) avec différents modèles (longueur, surface, collection, volume)",
+                "Balises pour les fractions (suggestion) : dénominateur et numérateur <20",
+                "Enrichi pour les fractions (suggestion) : opérations avec des nombres fractionnaires, chaînes d’opérations, exposant positif",
+                "Nombres décimaux (positifs et négatifs)",
+                "Lire et écrire (fraction) (notation décimale)",
+                "Représenter de différentes façons une fraction (concret et imagé)",
+                "Déterminer la valeur et la position d’un nombre décimal et arrondir",
+                "Comparer et ordonner (fractions) (notation décimale)",
+                "Reconnaître différents sens de la fraction (partie d’un tout, partage, division, rapport)",
+                "Situer et placer sur une droite numérique (fraction) (notation décimale)",
+                "Rechercher des fractions équivalentes et irréductibles",
+                "Passer d’une forme d’écriture à une autre (fraction, nb fractionnaire, notation décimale,%)",
+                "Traduire une situation à l’aide d’une ou plusieurs opérations : choix opération (fractions) (nombres décimaux)",
+                "Effectuer les quatre opérations de base",
+                "Fractions : addition, soustraction, multiplication et division",
+                "Nombres décimaux (dont la division par un nombre décimal)",
+                "Résoudre une chaîne d’opérations avec les nombres décimaux en respectant les priorités des opérations (max 2 niveaux de parenthèses)",
+                "Calculer le % d’un nombre",
+                "Utiliser la calculatrice"
+            ],
+            "Taux, rapport et proportion": [
+                "Reconnaître, interpréter et traduire un taux et un rapport",
+                "Trouver le taux unitaire",
+                "Comparer des rapports et des taux",
+                "Traduire et résoudre une proportion",
+                "Reconnaître, interpréter et résoudre une situation de proportionnalité",
+                "Représenter une situation de proportionnalité sous différents modes (proportion, graphique, table de valeurs, contexte)",
+                "Reconnaître, interpréter et résoudre une situation inversement proportionnelle",
+                "Calculer le tant pour cent (ex. taxes, rabais)",
+                "Calculer le 100 % (coefficient de proportionnalité, facteur de changement, produit croisé, retour à l’unité)",
+                "Calculer le rapport de similitude ou une mesure manquante de figures semblables"
+            ],
+            "Algèbre": [
+                "Décrire une expression algébrique avec vocabulaire algébrique (inconnue, variable (et polynômes), coefficient, degré, terme, terme constant, termes semblables)",
+                "Construire des expressions algébriques équivalentes",
+                "Simplifier (réduire) des expressions algébriques (addition et soustraction, multiplication par une constante et par des monômes du premier degré, division par une constante et des chaînes d’opérations algébriques)",
+                "Vidéo Résoudre une équation (Polypad)",
+                "Calculer la valeur numérique d’expressions algébriques",
+                "Traduire une situation en une expression algébrique, égalité ou équation",
+                "Résoudre une équation du premier degré à une inconnue (isoler une variable) (méthode de la balance) : sans et avec contexte"
+            ],
+            "Angles et transformations géométriques": [
+                "Identifier un angle (obtus, aigu, droit)",
+                "Nommer un angle avec 3 points",
+                "Calculer la somme des angles intérieurs d’un polygone",
+                "Identifier des paires d’angles (complémentaires, supplémentaires, correspondants, alternes-internes, alternes-externes, opposés par le sommet, adjacents)",
+                "Justifier des affirmations géométriques",
+                "Enrichi (suggestion) : angle plat, rentrant, plat, nul…",
+                "Reconnaître des figures isométriques ou semblables",
+                "Reconnaître et dégager les propriétés de la translation, de la rotation, de la réflexion, de l'homothétie",
+                "Justifier des affirmations géométriques",
+                "Enrichi (suggestion) : construire avec des instruments géométriques"
+            ],
+            "Figures planes": [
+                "Reconnaître, décrire et classifier les triangles et les quadrilatères (rectangle, carré, parallélogramme, losange, trapèze) selon leurs propriétés (côtés, angles, diagonales, symétrie)",
+                "Reconnaître et nommer les polygones réguliers (jusqu’à 12 côtés)",
+                "Reconnaître des droites remarquables (hauteur, base, diagonale, apothème, médiatrice, bissectrice, médiane)",
+                "Enrichi (suggestion) : construire avec des instruments géométriques"
+            ],
+            "Périmètre et aire": [
+                "Distinguer les contextes de périmètre et d’aire",
+                "Calculer le périmètre",
+                "Calculer l’aire des triangles et des quadrilatères, l’aire de polygones réguliers, l’aire de figure décomposable",
+                "Rechercher une mesure manquante (périmètre et aire)",
+                "Calculer la racine carrée",
+                "Transformer les unités de longueur et les unités d’aire",
+                "Justifier des affirmations géométriques"
+            ],
+            "Cercle": [
+                "Reconnaître et décrire les éléments d’un cercle (rayon, diamètre, corde, circonférence, arc de cercle, angle au centre, secteur)",
+                "Calculer le rayon, le diamètre",
+                "Calculer circonférence",
+                "Calculer l’aire d’un disque",
+                "Calculer l’aire d’un secteur",
+                "Calculer l’arc d’un cercle",
+                "Calculer l’angle au centre"
+            ],
+            "Solides": [
+                "Reconnaître un prisme, une pyramide et un cylindre selon ses caractéristiques (sommet, arête, base, face, hauteur, apothème, face latérale).",
+                "Calculer l’aire d’un prisme, l’aire d’une pyramide, l’aire d’un cylindre, l’aire de solides décomposables",
+                "Rechercher une mesure manquante",
+                "Déterminer les développements possibles (prisme, pyramide et cylindre)"
+            ],
+            "Statistique": [
+                "Interpréter les données en tableau, en diagramme à ligne brisée, en diagramme à bandes, en diagramme circulaire",
+                "Calculer et interpréter la moyenne arithmétique",
+                "Calculer et interpréter l’étendue, le minimum et le maximum des données.",
+                "Distinguer un caractère qualitatif, quantitatif discret ou continu",
+                "Choisir une méthode d’échantillonnage représentatif (aléatoire simple, systématique)",
+                "Reconnaître des sources de biais"
+            ],
+            "Probabilité": [
+                "Dénombrer les résultats possibles (diagramme de Venn, tableau, arbre de probabilité...)",
+                "Calculer la probabilité d’un événement (une ou plusieurs étapes, avec ou sans remise, avec et sans ordre)",
+                "Définir l’univers des possibles",
+                "Distinguer une probabilité théorique et fréquentielle",
+                "Reconnaître et décrire des événements (certains, probables, impossibles, élémentaires, complémentaires, compatibles, incompatibles, dépendants, indépendants)"
+            ]
+        },
+        "3": {
+            "Arithmétique et expression algébrique": [
+                "Calculer des exposants entiers et fractionnaires (base rationnelle)",
+                "Calculer le cube et la racine cubique d’un nombre",
+                "Distinguer les ensembles de nombres",
+                "Écrire des nombres en notation scientifique",
+                "Calculer avec des expressions algébriques (multiplication de polynômes (degré <3), division par un polynôme, double distributivité, mise en évidence simple)",
+                "Appliquer les lois des exposants"
+            ],
+            "Inéquation": [
+                "Traduire une inéquation du premier degré à une variable",
+                "Résoudre une inéquation du premier degré à une variable",
+                "Passer d’un mode de représentation à un autre (intervalle, inéquation, droite numérique, extension)"
+            ],
+            "Fonctions": [
+                "Distinguer la variable dépendante et indépendante",
+                "Distinguer la fonction polynomiale et la fonction rationnelle",
+                "Déterminer les propriétés d’une fonction (en contexte)",
+                "Déterminer la réciproque d’une relation",
+                "Fonction polynomiale de degré 1 ou 0 : f(x) = ax + b",
+                "Calculer le taux de variation",
+                "Modéliser une situation (règle, graphique, table de valeurs, mots, nuage de points)",
+                "Comprendre le rôle et l’influence du paramètre a et b.",
+                "Fonction rationnelle (inverse) f(x)=k/x",
+                "Modéliser une situation rationnelle (règle, graphique, table de valeurs, mots, nuage de points)",
+                "Fonction définie par parties (en contexte)",
+                "Interpréter un graphique",
+                "Trouver la règle d’une partie linéaire"
+            ],
+            "Système d’équations": [
+                "Traduire un système d’équations du 1er degré à une variable",
+                "Résoudre un système d’équations du 1er degré à une variable à l’aide d’une table de valeurs, d’un graphique ou par la méthode de comparaison",
+                "Déterminer la position relative de deux droites (sécantes, confondues, parallèles) et trouver le nombre de solutions"
+            ],
+            "Géométrie": [
+                "Calculer une mesure manquante (cathète ou hypothénuse) dans un triangle rectangle à l’aide de la relation de Pythagore (démonstration)",
+                "Calculer l’aire d’un cône, l’aire d’une sphère, l’aire de solides décomposables",
+                "Rechercher une mesure manquante (aire)",
+                "Calculer le volume d’un prisme, d’un cylindre, d’une boule, le volume d’une pyramide, le volume d’un cône, le volume de solides décomposables",
+                "Rechercher une mesure manquante (volume)",
+                "Transformer les unités de volume (SI) et les mesures de capacité",
+                "Calculer le rapport de similitude, le rapport des volumes (k1, k2, k3)",
+                "Rechercher une mesure manquante (k1, k2, k3)",
+                "Représenter des développements, des projections et des perspectives d’un solide"
+            ],
+            "Statistique": [
+                "Choisir une méthode d’échantillonnage (stratifié, en grappes)",
+                "Représenter et organiser les données en tableau à données condensées, tableau à données groupées en classe, histogramme, diagramme de quartiles",
+                "Déterminer les mesures de tendance centrale (mode, médiane, moyenne pondérée, diagramme de quartiles)",
+                "Déterminer l’étendue des quarts et l’étendue interquartile",
+                "Interpréter les données et en tirer des conclusions"
+            ],
+            "Probabilité": [
+                "Calculer la probabilité géométrique à 2D et à 3D",
+                "Distinguer la variable discrète et la variable aléatoire continue",
+                "Calculer la probabilité (arrangements, permutations, combinaisons)"
+            ]
+        },
+        "4-CST": {
+            "Système d’équations": [
+                "Traduire un système d’équations du 1er degré à deux variables",
+                "Résoudre un système d’équations à l’aide d’une table de valeurs, d’un graphique ou méthode de comparaison, méthode de substitution, méthode de réduction)",
+                "Déterminer la position relative de deux droites et le nombre de solution.s"
+            ],
+            "Géométrie analytique": [
+                "Calculer la distance entre deux points",
+                "Déterminer la position relative d'une droite",
+                "Déterminer l'équation d'une droite parallèle ou d’une droite perpendiculaire",
+                "Calculer et interpréter la pente",
+                "Déterminer l’équation d’une droite (forme canonique/ fonctionnelle)",
+                "Définir le concept de valeur absolue en contexte (ex. distance entre deux points)",
+                "Déterminer les coordonnées du point de partage ou du point milieu"
+            ],
+            "Géométrie": [
+                "Calculer une mesure manquante à l’aide des relations métriques dans un triangle",
+                "Calculer une mesure manquante à l’aide des relations trigonométriques dans un triangle rectangle (mesure côté, mesure angle)",
+                "Calculer une mesure manquante dans un triangle à l’aide de la loi des sinus (mesure angle, mesure côté)",
+                "Déterminer les conditions minimales pour obtenir des triangles isométriques (CCC, CAC, ACA) ou des triangles semblables (CCC, CAC, AA)",
+                "Rechercher une mesure manquante dans des triangles isométriques ou triangles semblables",
+                "Justifier des affirmations géométriques",
+                "Calculer l’aire d’un triangle avec la formule trigonométrique",
+                "Calculer l’aire d’un triangle ou une mesure manquante à l’aide de la formule de Héron"
+            ],
+            "Statistique": [
+                "Apprécier qualitativement la corrélation linéaire (sens et intensité)",
+                "Estimer le coefficient d’une corrélation linéaire",
+                "Représenter algébriquement ou graphiquement la droite de régression (tracé à main levé ou médiane-médiane ou méthode de Mayer)",
+                "Interpoler ou extrapoler une donnée à l’aide d’une droite de régression",
+                "Déterminer et interpréter la mesure de dispersion : écart-moyen",
+                "Déterminer et interpréter le rang centile",
+                "Organiser et représenter les données à l’aide d’un diagramme à tige et à feuilles"
+            ],
+            "Fonctions": [
+                "Distinguer la variable indépendante et la variable dépendante",
+                "Reconnaître et décrire les propriétés d’une fonction en contexte (domaine, image, max, min, abscisse à l’origine, ordonnée à l’origine, croissant, décroissant, constant, positif, négatif)",
+                "Fonction polynomiale de degré 2 (quadratique) f(x)=ax2 : Modéliser une situation (verbal, graphique, règle, table de valeurs, nuage de points)",
+                "Fonction quadratique : Rechercher la règle",
+                "Fonction quadratique : Trouver une valeur manquante (résoudre)",
+                "Fonction quadratique : Interpréter le paramètre a",
+                "Fonction exponentielle f(x)=ac^x : Modéliser une situation (verbal, graphique, règle, table de valeurs, nuage de points)",
+                "Fonction exponentielle : Rechercher la règle",
+                "Fonction exponentielle : Interpréter le paramètre c",
+                "Fonction exponentielle : Trouver une valeur manquante (résoudre)",
+                "Fonction définie par partie : Lire et interpréter un graphique ou une règle",
+                "Fonction définie par partie : Rechercher la règle",
+                "Fonction en escalier : Lire et interpréter le graphique d’une situation",
+                "Fonction en escalier : Prédire une valeur à partir d’un graphique ou d’une mise en situation",
+                "Fonction périodique : Lire et interpréter un graphique",
+                "Fonction périodique : Prédire une valeur à partir d’un graphique"
+            ]
+        },
+        "4-SN": {
+            "Système d’équations": [
+                "Traduire un système d’équations du 1er degré à deux variables",
+                "Résoudre un système d’équations à l’aide d’une table de valeurs, d’un graphique ou méthode de comparaison, méthode de substitution, méthode de réduction)",
+                "Déterminer la position relative de deux droites et le nombre de solution.s",
+                "Traduire un système d’équation du 2e degré à deux variables et du 1er degré à deux variables (droite et parabole)",
+                "Résoudre un système d’équations (droite/parabole) à l’aide d’une table de valeurs, d’un graphique ou méthode algébrique"
+            ],
+            "Géométrie analytique": [
+                "Calculer la distance entre deux points",
+                "Déterminer la position relative d'une droite",
+                "Déterminer l'équation d'une droite parallèle ou d’une droite perpendiculaire",
+                "Calculer et interpréter la pente",
+                "Déterminer l’équation d’une droite (forme canonique, symétrique et générale et passer d’une forme d’écriture à une autre)",
+                "Définir le concept de valeur absolue en contexte (ex. distance entre deux points)"
+            ],
+            "Géométrie": [
+                "Calculer une mesure manquante à l’aide des relations métriques dans un triangle",
+                "Calculer une mesure manquante à l’aide des relations trigonométriques dans un triangle rectangle (mesure côté, mesure angle)",
+                "Calculer une mesure manquante dans un triangle à l’aide de la loi des sinus (mesure angle, mesure côté)",
+                "Déterminer les conditions minimales pour obtenir des triangles isométriques (CCC, CAC, ACA) ou des triangles semblables (CCC, CAC, AA)",
+                "Rechercher une mesure manquante dans des triangles isométriques ou triangles semblables",
+                "Justifier des affirmations géométriques",
+                "Calculer l’aire d’un triangle avec la formule trigonométrique",
+                "Calculer une mesure manquante dans un triangle à l’aide de la loi des cosinus (mesure angle, mesure côté)",
+                "Reconnaître des figures ou des solides équivalents",
+                "Rechercher une mesure manquante : segments ou périmètres issus de figures équivalentes, aire de figures équivalentes, volume de solides équivalents"
+            ],
+            "Statistique": [
+                "Apprécier qualitativement la corrélation linéaire (sens et intensité)",
+                "Estimer le coefficient d’une corrélation linéaire",
+                "Représenter algébriquement ou graphiquement la droite de régression (tracé à main levé ou médiane-médiane ou méthode de Mayer)",
+                "Interpoler ou extrapoler une donnée à l’aide d’une droite de régression"
+            ],
+            "Fonctions": [
+                "Fonction polynomiale de degré 2 (quadratique) : f(x) = a(b(x-h))2+k, f(x) = ax2+bx+c, f(x) = a(x-x1)(x-x2)",
+                "Fonction quadratique : Passer d’une forme d’écriture à une autre",
+                "Fonction quadratique : Passer d’un mode de représentation à un autre (Règle, Graphique, Table de valeurs, mots)",
+                "Fonction quadratique : Comprendre le rôle et l’influence des paramètres",
+                "Fonction quadratique : Décrire les propriétés",
+                "Fonction quadratique : Résoudre des équations (Équation 2e degré à une variable et à deux variables)",
+                "Fonction quadratique : Rechercher la réciproque",
+                "Fonction partie entière : f(x)=a[b(x-h)]+k",
+                "Fonction partie entière : Passer d’un mode de représentation à un autre",
+                "Fonction partie entière : Comprendre le rôle et l’influence des paramètres",
+                "Fonction partie entière : Décrire les propriétés",
+                "Fonction partie entière : Résoudre des équations",
+                "Fonction partie entière : Rechercher la réciproque"
+            ],
+            "Algèbre": [
+                "Polynômes : Multiplier et diviser par un polynôme (avec ou sans reste)",
+                "Polynômes : Factoriser",
+                "Polynômes : Mise en évidence double",
+                "Polynômes : Formule quadratique",
+                "Polynômes : Identités algébriques (trinôme de carré parfait et différence de carrés)",
+                "Polynômes : Produit et somme",
+                "SN4 : Complétion de carré",
+                "Fractions rationnelles (fractions algébriques) : Simplifier",
+                "Fractions rationnelles : Additionner ou soustraire",
+                "Fractions rationnelles : Multiplier ou diviser"
+            ],
+            "Inéquation": [
+                "Inéquation 1er degré à deux variables (demi-plan) : Résoudre graphiquement",
+                "Inéquation 1er degré à deux variables : Valider la région-solution",
+                "Inéquation 1er degré à deux variables : Modéliser algébriquement",
+                "SN4 : Inéquation 2e degré à deux variables : Résoudre graphiquement",
+                "SN4 : Inéquation 2e degré à deux variables : Valider la région-solution",
+                "SN4 : Inéquation 2e degré à deux variables : Modéliser algébriquement"
+            ]
+        },
+        "5-CST": {
+            "Optimisation": [
+                "Mathématisation d’une situation à optimiser à l’aide d’un système d’inéquations du premier degré à deux variables",
+                "Représentation graphique de la situation à l’aide d’un polygone de contraintes (fermé ou non)",
+                "Détermination des coordonnées des sommets du polygone de contraintes (région-solution)",
+                "Reconnaissance et définition de la fonction à optimiser",
+                "Optimiser une situation en tenant compte de différentes contraintes",
+                "Modification de certaines conditions de la situation pour la rendre plus efficiente"
+            ],
+            "Géométrie": [
+                "Calculer une mesure dans un triangle à l'aide de la loi des cosinus",
+                "Reconnaître des figures ou des solides équivalents",
+                "Rechercher une mesure manquante : segments ou périmètres issus de figures équivalentes, aire de figures équivalentes, volume de solides équivalents",
+                "Justifier les affirmations",
+                "Optimiser une situation en tenant compte de différentes contraintes"
+            ],
+            "Graphe": [
+                "Décrire les éléments de base : graphe, degré, distance, chaîne, cycle, sommet, arête",
+                "Dégager les propriétés",
+                "Représenter une situation à l’aide d’un graphe (arbre, graphe valué (pondéré), graphe coloré, graphe orienté)",
+                "Comparer des graphes",
+                "Déterminer les éléments associés aux sommets et aux arêtes",
+                "Reconnaître (chaîne ou cycle hamiltonien, chaîne ou cycle eulérien)",
+                "Rechercher (chaîne ou cycle eulérien et hamiltonien, chemin critique, chaîne de valeur minimale, arbre de valeurs minimales ou maximales, nombre chromatique)"
+            ],
+            "Mathématiques financières": [
+                "Manipuler des expressions numériques comportant des puissances (changement de base), des exposants, des radicaux et des logarithmes (changement de base)",
+                "Décrire les composantes des mathématiques financières (taux d’intérêt, période, actualisation, capitalisation)",
+                "Modélisation d’une situation l’aide d’un taux d’intérêt (simple et composé), d’une période d’intérêt, d’actualisation (valeur actuelle) et de capitalisation (valeur future)"
+            ],
+            "Procédures de vote": [
+                "Comparer et interpréter différentes procédures de vote ainsi que leurs résultats",
+                "Règle de la majorité et règle de la pluralité",
+                "Méthode de Borda",
+                "Principe de Condorcet",
+                "Vote par assentiment",
+                "Vote par élimination"
+            ],
+            "Probabilités": [
+                "Calculer des probabilités conditionnelles",
+                "Distinguer la probabilité théorique, fréquentielle et subjective",
+                "Définir, interpréter, calculer et prendre des décisions : chances pour et des chances contre",
+                "Définir, interpréter, calculer et prendre des décisions de l’espérance mathématique",
+                "Modifier certains paramètres pour rendre équitable, pour atteindre un objectif ou pour optimiser",
+                "Distinguer des événements mutuellement exclusifs des événements non mutuellement exclusifs et des événements dépendants des événements indépendants",
+                "Recourir à la notation factorielle, au besoin"
+            ]
+        },
+        "5-SN": {
+            "Optimisation": [
+                "Mathématisation d’une situation à optimiser à l’aide d’un système d’inéquations du premier degré à deux variables",
+                "Représentation graphique de la situation à l’aide d’un polygone de contraintes (fermé ou non)",
+                "Détermination des coordonnées des sommets du polygone de contraintes (région-solution)",
+                "Reconnaissance et définition de la fonction à optimiser",
+                "Optimiser une situation en tenant compte de différentes contraintes",
+                "Modification de certaines conditions de la situation pour la rendre plus efficiente"
+            ],
+            "Coniques": [
+                "Décrire, représenter et construire",
+                "Décrire les éléments (rayon, axes, sommets, foyers, asymptotes, régions)",
+                "Représenter graphiquement la conique, la région intérieure ou extérieure",
+                "Rechercher la règle sous forme canonique d’une conique, de sa région intérieure ou extérieure",
+                "Parabole centrée à l’origine",
+                "Parabole translatée",
+                "Cercle, ellipse et hyperbole centrés à l’origine",
+                "Déterminer les coordonnées de points d’intersection entre une droite et une conique",
+                "Déterminer les coordonnées de points d’intersection entre une parabole et une conique (SN5)"
+            ],
+            "Fonctions": [
+                "Effectuer de la composition de fonctions et des opérations sur les fonctions",
+                "Exponentielle f(x)=ac^{b(x-h)}+k (bases 2, 10 et e privilégiées) : Modéliser, rechercher la règle, la réciproque, interpréter paramètres, propriétés, résoudre",
+                "Logarithmique f(x) = a log_c b(x-h)+k : Modéliser, rechercher la règle, la réciproque, interpréter paramètres, propriétés, résoudre",
+                "Manipuler des expressions numériques comportant des logarithmes (changement de base et propriétés)",
+                "Racine carrée f(x) = a√(b(x-h)) +k : Modéliser, rechercher la règle, la réciproque, interpréter paramètres, propriétés, résoudre",
+                "Manipuler des expressions numériques comportant des puissances, des exposants, des radicaux en recourant à leurs propriétés",
+                "Rationnelle f(x) = a(1/(b(x-h)))+k : Modéliser, rechercher la règle, la réciproque, interpréter paramètres, propriétés, résoudre",
+                "Fonctions définies par parties",
+                "Fonctions valeur absolue: f(x) = a | b(x – h) | + k"
+            ],
+            "Trigonométrie": [
+                "Trigonométriques f(x)=a sin b(x-h)+k, f(x)=a cos b(x-h)+k, f(x)=a tan b(x-h)+k : Modéliser, règle, réciproque, paramètres, propriétés, résoudre",
+                "Définir le concept de radian",
+                "Développer, réduire ou substituer des expressions à l’aide d’identités trigonométriques",
+                "Démontrer des identités trigonométriques (propriétés algébriques, définitions sin/cos/tan/csc/sec/cot, pythagoriciennes, périodicité, symétrie)",
+                "Les formules de somme et de différences d’angles (prescrites uniquement au programme SN5)",
+                "Établir un lien entre les rapports trigonométriques et le cercle trigonométrique",
+                "Déterminer les coordonnées des points associées aux angles remarquables (relations métriques / triangles rectangles)",
+                "Analyser et exploiter la périodicité et la symétrie dans la recherche des coordonnées des points (angles remarquables)"
+            ],
+            "Vecteurs": [
+                "Définir un vecteur (norme, direction, sens)",
+                "Dégager les propriétés",
+                "Opérer (addition, soustraction, multiplication par un scalaire, produit scalaire, résultante)",
+                "Opérer (combinaison linéaire, application de la loi de Chasles)"
+            ]
+        }
+    };
+
+    function toggleDiff() {
+        const obj = document.getElementById('objectif').value;
+        const diffGroup = document.getElementById('diff-group');
+        if (obj && (obj.includes('Adapter') || obj.includes('partir d’un exemple'))) {
+            diffGroup.classList.remove('hidden');
+        } else {
+            diffGroup.classList.add('hidden');
+            document.getElementById('differenciation').value = "";
+        }
+    }
+
+    function toggleAutre(id) {
+        const select = document.getElementById(id);
+        const input = document.getElementById(id + '-autre');
+        if (select.value === 'Autre') {
+            input.classList.remove('hidden');
+        } else {
+            input.classList.add('hidden');
+            input.value = "";
+        }
+    }
+
+    function updateSequence() {
+        const niveau = document.getElementById('niveau').value;
+        const sequence = document.getElementById('sequence');
+        
+        if (niveau === "1-2" || niveau === "3") {
+            sequence.value = "";
+            sequence.disabled = true;
+            renderConcepts();
+        } else if (niveau === "4" || niveau === "5") {
+            sequence.disabled = false;
+            document.getElementById('concepts-container').innerHTML = "";
+            document.getElementById('legend-box').innerHTML = "<em>Veuillez sélectionner la séquence (CST ou SN) pour afficher les concepts.</em>";
+        }
+    }
+
+    function renderConcepts() {
+        const niveau = document.getElementById('niveau').value;
+        const sequence = document.getElementById('sequence').value;
+        const container = document.getElementById('concepts-container');
+        const legend = document.getElementById('legend-box');
+        
+        container.innerHTML = '';
+        
+        if (!niveau) return;
+        
+        let cleBD = niveau;
+        if (niveau === "4" || niveau === "5") {
+            if (!sequence) return; // Attend la séquence
+            cleBD = niveau + "-" + sequence;
+        }
+
+        const concepts = bdConcepts[cleBD];
+        if (!concepts) return;
+
+        legend.innerHTML = `Affichage des concepts pour : <strong>${niveau === '1-2' ? '1re et 2e secondaire' : niveau + 'e secondaire'} ${sequence ? '(' + sequence + ')' : ''}</strong>. Cochez les concepts à évaluer.`;
+
+        for (const [categorie, listeConcepts] of Object.entries(concepts)) {
+            const catDiv = document.createElement('div');
+            catDiv.className = 'concept-category';
+            
+            const titre = document.createElement('h4');
+            titre.textContent = categorie;
+            catDiv.appendChild(titre);
+            
+            const listeDiv = document.createElement('div');
+            listeDiv.className = 'concept-list';
+            
+            listeConcepts.forEach(conceptTexte => {
+                const lbl = document.createElement('label');
+                lbl.className = 'concept-item concept-blue';
+                
+                const chk = document.createElement('input');
+                chk.type = 'checkbox';
+                chk.value = conceptTexte;
+                chk.name = 'concept-math';
+                
+                lbl.appendChild(chk);
+                lbl.appendChild(document.createTextNode(" " + conceptTexte));
+                listeDiv.appendChild(lbl);
+            });
+            
+            catDiv.appendChild(listeDiv);
+            container.appendChild(catDiv);
+        }
+    }
+
+    function genererPrompt() {
+        // Collecte des données
+        const objectif = document.getElementById('objectif').value || "[Objectif non sélectionné]";
+        const diff = document.getElementById('differenciation').value;
+        const typeTache = document.getElementById('type-tache').value || "[Type non sélectionné]";
+        
+        const niveauRaw = document.getElementById('niveau').value;
+        const niveauText = niveauRaw === '1-2' ? '1re et 2e secondaire' : (niveauRaw ? niveauRaw + 'e secondaire' : '[Niveau non spécifié]');
+        const sequence = document.getElementById('sequence').value;
+        
+        let publicCible = niveauText;
+        if (sequence) publicCible += ` - Séquence ${sequence}`;
+
+        const lieuSelect = document.getElementById('lieu').value;
+        const lieu = lieuSelect === 'Autre' ? document.getElementById('lieu-autre').value : (lieuSelect || "[Lieu non sélectionné]");
+        
+        const themeSelect = document.getElementById('theme').value;
+        const theme = themeSelect === 'Autre' ? document.getElementById('theme-autre').value : (themeSelect || "[Thème non sélectionné]");
+
+        const nbActions = document.getElementById('nb-actions').value || "[Non spécifié]";
+
+        // Collecte Concepts
+        const conceptsChecked = Array.from(document.querySelectorAll('input[name="concept-math"]:checked')).map(cb => cb.value);
+        const conceptsTexte = conceptsChecked.length > 0 ? conceptsChecked.join('\n- ') : "[Aucun concept spécifique sélectionné]";
+
+        let contraintesConcepts = "Contrainte stricte : Enlever tous les concepts qui ne sont pas sélectionnés dans la section concepts à intégrer (ci-dessus)\n";
+        if (conceptsChecked.length > 0) {
+            contraintesConcepts += "(IMPORTANT : Tu dois intégrer STRICTEMENT et UNIQUEMENT ces concepts mathématiques dans la situation d’Application. De plus, il est impératif d'enlever la partie ta tâche consiste à... ou de donner une liste d'Action à poser. Cest à l'élève à déterminer par lui même les actions à poser. LEs actions à poser par l'élève doivent être clair par la forme (format et structure) que prend le problème. Il est strictement interdit que dans le résultat final, on voit une suite d'action (exemple action 1, action 2) Cest strictement interdit didentifier et de numéroter des actions. Il est strictement interdit également que dans la situation d'application, ce soit indiquer L'élève comprend qu'il... À la fin de la mise en situation et de la présentation des différents éléments mathématiques, il doit impérativement et simplement y avoir une question qui amènera l'élève à analyser, réfléchir et démontrer sa compréhension des concepts présents dans la situation d'application.)";
+        }
+
+        // Collecte Visuels
+        const visuelsChecked = Array.from(document.querySelectorAll('input[name="visuel"]:checked')).map(cb => cb.value);
+        const visuelsTexte = visuelsChecked.length > 0 ? visuelsChecked.join(', ') : "Aucun support visuel spécifique";
+
+        let contraintesVisuels = "Contrainte stricte : Enlever tous les supports visuels qui ne sont pas sélectionnés dans la section supports visuels à intégrer (ci-dessus)\n";
+        if (visuelsChecked.length > 0) {
+            contraintesVisuels += "(IMPORTANT : Tu dois intégrer STRICTEMENT et UNIQUEMENT ces supports visuels dans la situation d’Application.)";
+        }
+
+        // Règles de différenciation
+        let blocDiff = "";
+        if (objectif.includes("Adapter") || objectif.includes("exemple")) {
+            blocDiff = `\nSi "Adapter ou différencier une situation existante" est sélectionné :
+Remplace les concepts existants du modèle par ces nouveaux concepts tout en respectant scrupuleusement le schéma et la complexité de la structure du problème.
+Option de différenciation demandée : ${diff || "Aucune"}`;
+        }
+
+        // Règles réponse
+        let regleReponse = "";
+        if (typeTache === "Validation") {
+            regleReponse = `Le cahier de réponse DOIT être de type "Validation". L'élève doit avoir des cases à cocher (ex: "Oui" / "Non") suivies obligatoirement d'une zone "Justification : Parce que ____________________" pour expliquer son choix mathématique.`;
+        } else {
+            regleReponse = `Le cahier de réponse DOIT être de type "Action". L'élève doit trouver une solution concrète (ex: "Le code secret est : ___" ou un tableau final à compléter).`;
+        }
+
+        // --- GÉNÉRATION DU TEXTE MASSIF ---
+        const promptFinal = `CONSIGNE POUR L'IA :
+
+Agis comme un développeur et concepteur pédagogique expert en mathématiques pour le secondaire. Ta mission est de créer une situation d’application, conforme aux standards pédagogiques du PFEQ et compatible avec Word.
+
+1️⃣ CONTEXTE ET RÔLE :
+Je suis un(e) Enseignant(e) du secondaire. 
+- Niveau ciblé : ${publicCible}.
+- Objectif de la requête : ${objectif}
+- Type de tâche attendu : Situation d’application de type "${typeTache}".
+
+2️⃣ PARAMÈTRES PÉDAGOGIQUES ET CONCEPTS
+Concepts à intégrer strictement :
+- ${conceptsTexte}
+
+${contraintesConcepts}
+${blocDiff}
+
+3️⃣ LIEU ET THÈME
+- Lieu : ${lieu}
+- Thème : ${theme}
+
+4️⃣ ACTIONS ET MODÈLE DE RÉFÉRENCE
+- Nombre d'actions importantes à accomplir : ${nbActions} actions.
+- Règle : Chaque action d’une situation d’application ne dépend pas obligatoirement de la précédente.
+- [CONTRAINTE STRICTE ET ESSENTIELLE] : La question posée à la fin doit obligatoirement être en lien avec TOUTES les actions que l'élève doit poser. C'est-à-dire que toutes les actions que l'élève doit poser et toutes les données mathématiques fournies sont en lien direct avec la question finale et servent exclusivement à y répondre.
+- Exemple 1 : "Dans quelle salle la représentation du film que tu iras voir avec ta classe aura-t-elle lieu? Justifie ta réponse à l’aide d’arguments mathématiques rigoureux." -> Dans cette situation, si l'élève a à déterminer la salle, toutes les données mathématiques et actions mathématiques que l'élève devra réaliser serviront à répondre à cette même question.
+- Exemple 2 : "Quel est le code secret à 3 chiffres qui te permettra de gagner ta collation au cinéma?" -> Toutes les actions mènent inévitablement à la découverte de ce code.
+
+5️⃣ FORMAT DE RÉPONSE ET INTERDICTIONS
+- INTERDICTION FORMELLE : Ne jamais inclure de "Case ou zone réponse" ou de "Espace pour calculer" tout au long de la situation problème. Le problème doit être présenté purement.
+- À la fin du problème, il faut impérativement inclure un espace de réponses vide. L’IA doit déduire le format selon les actions.
+- ${regleReponse}
+- INTERDICTION DE CORRIGÉ : Ne pas générer de corrigé ou de réponse remplie. Les cases doivent être vierges.
+
+6️⃣ SUPPORTS VISUELS REQUIS
+Créer les éléments suivants dans la Zone 2 : ${visuelsTexte}
+
+${contraintesVisuels}
+Contrainte stricte : Exclure systématiquement tous les supports visuels non demandés.
+Exigences SVG : Le rendu doit être généré exclusivement en SVG vectoriel pur, mathématiquement exact, avec viewBox propre. Aucun format raster, aucun CSS externe.
+
+7️⃣ RÉFÉRENTIEL OBLIGATOIRE : QU'EST-CE QU'UNE SITUATION D'APPLICATION ?
+Elle se caractérise OBLIGATOIREMENT par :
+- L’application directe de procédures connues.
+- Une démarche et une mise en situation COURTE (3 à 7 phrases max), sans informations superflues ou "pièges".
+- Aucun choix stratégique complexe. Des actions directes pour répondre à la question.
+- Des blocs de données isolés et visuels.
+- Formulations de la question finale : "Représente...", "Complète...", "Trace...", "Place...". INTERDICTION d'utiliser "Calcule", "Détermine", "Trouve".
+
+8️⃣ ESTHÉTIQUE GÉNÉRALE ET DIRECTIVES VISUELLES
+1. Esthétique générale et directives visuelles :
+Style visuel : Épuré, très aéré et structuré, adapté pour des adolescents du secondaire (12-17 ans).
+Typographie (à spécifier) : Indique en note que le document final devra utiliser une police sans empattement, arrondie et lisible (type Arial, Calibri ou Century Gothic).
+Éléments graphiques : Utilise des citations (>) ou des blocs de code pour délimiter visuellement les encadrés d'identification et les tableaux.
+Illustrations : Place des balises explicites comme [Insérer ici un clipart simple en noir et blanc représentant...] pour indiquer où l'image thématique doit aller sans surcharger le texte. Le document final Situation d'application ne doit surtout pas avoir un texte qui possède un arrière plan coloré, mais tu peux intégrer de la couleur au besoin (lettre en couleur, zone de couleur, partie de tableau en couleur, supports visuels colorés).
+
+9️⃣ MÉTA-CONSIGNE DE STRUCTURE DE SORTIE ET WORD (OBLIGATOIRE)
+Le document final doit être strictement divisé en deux zones distinctes :
+
+ZONE 1 — TEXTE PÉDAGOGIQUE COPIABLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Contenu exclusivement en TEXTE BRUT formatté basiquement (HTML de base).
+- Objectif : Copier-coller DIRECTEMENT dans Word sans perte.
+
+ZONE 2 — ÉLÉMENTS VISUELS STRUCTURÉS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- STRICTEMENT réservée aux éléments visuels (${visuelsTexte}).
+- Précédé de : [TITRE VISUEL] | [TYPE] | [OBJECTIF PÉDAGOGIQUE]
+
+⚠️ COMPATIBILITÉ WORD ABSOLUE :
+Pour les zones colorées, OBLIGATOIREMENT utiliser des TABLEAUX HTML (<table>) à une seule cellule.
+Exemple : <table style="width:100%; border-collapse: collapse;"><tr><td style="background-color: #F3E8FF; padding: 15px;"> CONTENU </td></tr></table>
+
+TON : Vocabulaire impérativement adapté à des élèves de ${publicCible}. Format de sortie complet : Fichier HTML autonome (<!DOCTYPE html>...). 
+[CONSIGNE STRICTE] : La situation d'application doit apparaître en mode aperçu, et non en mode code.`;
+
+        document.getElementById('resultat-prompt').value = promptFinal;
+        document.getElementById('zone-resultat').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copierPrompt() {
+        const text = document.getElementById('resultat-prompt').value;
+        if (!text) { alert("Générez d'abord la requête !"); return; }
+        
+        try {
+            navigator.clipboard.writeText(text).then(() => {
+                showCopied();
+            }).catch(err => {
+                fallbackCopy(text);
+            });
+        } catch(e) {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            showCopied();
+        } catch (err) {
+            console.error('Erreur lors de la copie de secours', err);
+        }
+        document.body.removeChild(textArea);
+    }
+
+    function showCopied() {
+        const btn = document.querySelector('.btn-copy');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = "✓ Copié !";
+        setTimeout(() => btn.innerHTML = originalText, 2000);
+    }
+
+    function effacerChoix() {
+        if(confirm("Effacer tous les paramètres et remettre le générateur vierge ?")) {
+            // Réinitialise les sélecteurs
+            document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+            
+            // Réinitialise les champs texte et cache les champs "Autre"
+            document.querySelectorAll('input[type="text"]').forEach(t => {
+                t.value = "";
+                if(t.id.includes('-autre')) t.classList.add('hidden');
+            });
+            
+            // Réinitialise de manière absolue TOUTES les cases à cocher du document
+            document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+            
+            // Masque la section de différenciation
+            toggleDiff();
+            
+            // Réinitialise spécifiquement la liste déroulante des séquences
+            const sequenceSelect = document.getElementById('sequence');
+            sequenceSelect.innerHTML = '<option value="">-- Choisir une séquence --</option><option value="CST">Séquence CST (Culture, société et technique)</option><option value="SN">Séquence SN (Sciences naturelles)</option>';
+            sequenceSelect.disabled = true;
+            
+            // Vide complètement les concepts générés
+            document.getElementById('concepts-container').innerHTML = "";
+            document.getElementById('legend-box').innerHTML = "<em>Veuillez sélectionner un niveau (et une séquence si requise) pour afficher les concepts.</em>";
+            
+            // Vide complètement la zone de résultat (le prompt)
+            document.getElementById('resultat-prompt').value = "";
+            
+            // Remonte en haut de la page pour une sensation de page neuve
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+</script>
+
+</body>
+</html>
